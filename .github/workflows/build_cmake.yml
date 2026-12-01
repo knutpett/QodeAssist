@@ -141,6 +141,8 @@ jobs:
           set(qt_dir_prefix "${qt_version}/macos")
           if (qt_version VERSION_LESS "6.9.1")
             set(qt_package_suffix "-MacOS-MacOS_14-Clang-MacOS-MacOS_14-X86_64-ARM64")
+          elseif (qt_version VERSION_GREATER_EQUAL "6.12.0")
+            set(qt_package_suffix "-MacOS-MacOS_26-Clang-MacOS-MacOS_26-X86_64-ARM64")
           else()
             set(qt_package_suffix "-MacOS-MacOS_15-Clang-MacOS-MacOS_15-X86_64-ARM64")
           endif()
