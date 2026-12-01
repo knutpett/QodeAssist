@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - qtc21
     tags:
       - 'v*'
   pull_request:
@@ -46,16 +47,8 @@ jobs:
           }
         qt_config:
         - {
-            qt_version: "6.10.1",
-            qt_creator_version: "18.0.2"
-          }
-        - {
-            qt_version: "6.10.3",
-            qt_creator_version: "19.0.2"
-          }
-        - {
-            qt_version: "6.11.1",
-            qt_creator_version: "20.0.0"
+            qt_version: "6.12.1",
+            qt_creator_version: "21.0.0"
           }
 
     steps:
