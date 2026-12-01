@@ -9,6 +9,7 @@
 #include "SettingsTr.hpp"
 #include <coreplugin/icore.h>
 #include <projectexplorer/project.h>
+#include <utils/pathchooser.h>
 
 namespace QodeAssist::Settings {
 
@@ -25,7 +26,7 @@ ProjectSettings::ProjectSettings(ProjectExplorer::Project *project)
     enableQodeAssist.setDefaultValue(false);
 
     chatHistoryPath.setSettingsKey(Constants::QODE_ASSIST_CHAT_HISTORY_PATH);
-    chatHistoryPath.setExpectedKind(Utils::PathChooser::ExistingDirectory);
+    chatHistoryPath.setExpectedKind(Utils::PathChooserKind::ExistingDirectory);
     chatHistoryPath.setLabelText(Tr::tr("Chat History Path:"));
 
     QString projectChatHistoryPath = QString("%1/qodeassist/chat_history")

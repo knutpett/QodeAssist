@@ -9,6 +9,7 @@
 #include <extensionsystem/pluginspec.h>
 #include <QClipboard>
 #include <QDesktopServices>
+#include <QFileInfo>
 #include <QFrame>
 #include <QGroupBox>
 #include <QGuiApplication>

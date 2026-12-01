@@ -337,10 +337,10 @@ void ProviderLauncher::launchProcess(Slot *slot)
         if (!tailErr.isEmpty()) { appendScrollback(s, tailErr); emit bytesReceived(s->name, tailErr); }
 
         const int code = s->process->exitCode();
-        const QProcess::ExitStatus status = s->process->exitStatus();
+        const Utils::ProcessExitStatus status = s->process->exitStatus();
         appendLog(s, QStringLiteral("[exit] code=%1 status=%2")
                             .arg(code)
-                            .arg(status == QProcess::NormalExit ? "normal" : "crashed"));
+                            .arg(status == Utils::ProcessExitStatus::NormalExit ? "normal" : "crashed"));
         const State prev = s->state;
         teardownSlot(s);
         if (prev != Stopping && code != 0) {
@@ -547,7 +547,7 @@ void ProviderLauncher::teardownSlot(Slot *slot)
         Utils::Process *p = slot->process;
         slot->process = nullptr;
         p->disconnect(this);
-        if (p->state() == QProcess::NotRunning) {
+        if (p->state() == Utils::ProcessState::NotRunning) {
             p->deleteLater();
         } else {
             QObject::connect(p, &Utils::Process::done, p, &QObject::deleteLater);

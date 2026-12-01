@@ -6,7 +6,7 @@
 
 #include <projectexplorer/project.h>
 #include <projectexplorer/projectpanelfactory.h>
-#include <projectexplorer/projectsettingswidget.h>
+#include <projectexplorer/useglobalaspect.h>
 #include <utils/layoutbuilder.h>
 
 #include <QLabel>
@@ -23,31 +23,22 @@ using namespace ProjectExplorer;
 
 namespace QodeAssist::Settings {
 
-class ProjectSettingsWidget final : public ProjectExplorer::ProjectSettingsWidget
-{
-public:
-    ProjectSettingsWidget()
-    {
-        setGlobalSettingsId(Constants::QODE_ASSIST_GENERAL_OPTIONS_ID);
-        setUseGlobalSettingsCheckBoxVisible(true);
-    }
-};
-
-static ProjectSettingsWidget *createProjectPanel(Project *project)
+// Qt Creator 21 removed ProjectExplorer::ProjectSettingsWidget; its "Use global settings"
+// check box is now ProjectExplorer::UseGlobalAspect.
+static QWidget *createProjectPanel(Project *project)
 {
     using namespace Layouting;
 
-    auto widget = new ProjectSettingsWidget;
+    auto widget = new QWidget;
     auto settings = new ProjectSettings(project);
     settings->setParent(widget);
 
-    QObject::connect(
-        widget,
-        &ProjectSettingsWidget::useGlobalSettingsChanged,
-        settings,
-        &ProjectSettings::setUseGlobalSettings);
-
-    widget->setUseGlobalSettings(settings->useGlobalSettings());
+    auto useGlobal = new UseGlobalAspect(Constants::QODE_ASSIST_GENERAL_OPTIONS_ID);
+    useGlobal->setParent(widget);
+    useGlobal->setValue(settings->useGlobalSettings());
+    QObject::connect(useGlobal, &Utils::BaseAspect::changed, settings, [settings, useGlobal] {
+        settings->setUseGlobalSettings(useGlobal->value());
+    });
 
     auto generalWidget = new QWidget;
     Column{
@@ -58,11 +49,9 @@ static ProjectSettingsWidget *createProjectPanel(Project *project)
         .attachTo(generalWidget);
 
     generalWidget->setEnabled(!settings->useGlobalSettings());
-    QObject::connect(
-        widget,
-        &ProjectSettingsWidget::useGlobalSettingsChanged,
-        generalWidget,
-        [generalWidget](bool useGlobal) { generalWidget->setEnabled(!useGlobal); });
+    QObject::connect(useGlobal, &Utils::BaseAspect::changed, generalWidget, [generalWidget, useGlobal] {
+        generalWidget->setEnabled(!useGlobal->value());
+    });
 
     auto skillsList = new QListWidget;
     skillsList->setSelectionMode(QAbstractItemView::NoSelection);
@@ -91,6 +80,7 @@ static ProjectSettingsWidget *createProjectPanel(Project *project)
         &settings->projectSkillDirs, &Utils::BaseAspect::changed, skillsList, refreshSkills);
 
     Column{
+        *useGlobal,
         generalWidget,
         Space{8},
         Group{
