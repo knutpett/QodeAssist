@@ -280,6 +280,8 @@ jobs:
     if: contains(github.ref, 'tags/v')
     runs-on: ubuntu-22.04
     needs: [build]
+    permissions:
+      contents: write
 
     steps:
     - name: Download artifacts
